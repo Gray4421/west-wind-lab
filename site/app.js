@@ -55,6 +55,14 @@ function draw(){
  line(Array.from({length:19},(_,i)=>at(root+(tip-root)*i/18,20+(i===0||i===18?0:i%2?5:-5))),d.f?col:'#899fa6',2.3)
  for(const l of [root,tip]){dot(...at(l),3.6,light);dot(...at(l),1.7,ink)}
  sheave(x,z,col);sheave(276,y,col);sheave(357,y,col)
+ // Continuous half wrap from the feed tangent to the return tangent.
+ const wrap=Array.from({length:33},(_,i)=>{
+  const arc=Math.PI*i/32
+  return at(spanPx+10*Math.sin(arc),10-10*Math.cos(arc))
+ })
+ line(wrap,col,3)
+ const travel=spanPx-tip
+ dot(...at(tip+travel*.5),3.3,light)
  label((u===1?'PORT  ':'STBD  ')+pos(d.d)+' mm',379,y-10,col,13)
  }
  rect(650,185,58,76,9,'#385765','#8aa2aa')
@@ -121,6 +129,7 @@ function inputs(){
  }}
 $('factory').onclick=()=>{Object.assign(p,defaults);inputs();reset();report()}
 inputs();report();reset();requestAnimationFrame(tick)
+
 
 
 
