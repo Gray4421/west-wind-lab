@@ -44,7 +44,7 @@ function draw(){
 
  // Return is parallel to the outgoing tangent, one pulley diameter forward.
  const vx=x-276,vy=z-y,L=Math.hypot(vx,vy),angle=Math.atan2(vy,vx)
- const t=angle-u*Math.asin(10/L),dx=Math.cos(t),dy=Math.sin(t)
+ const t=angle+u*Math.asin(10/L),dx=Math.cos(t),dy=Math.sin(t)
  const nx=u*dy,ny=-u*dx,spanPx=Math.sqrt(L*L-100)
  const at=(l,w=20)=>[276+dx*l+nx*w,y+dy*l+ny*w]
  const root=18,tip=root+Math.max(12,Math.min(spanPx-root-5,31+d.d*1.5))
@@ -55,7 +55,7 @@ function draw(){
  line(Array.from({length:19},(_,i)=>at(root+(tip-root)*i/18,20+(i===0||i===18?0:i%2?5:-5))),d.f?col:'#899fa6',2.3)
  for(const l of [root,tip]){dot(...at(l),3.6,light);dot(...at(l),1.7,ink)}
  sheave(x,z,col);sheave(276,y,col);sheave(357,y,col)
- label((u===1?'PORT  ':'STBD  ')+pos(d.d)+' mm',379,y-u*13+4,col,13)
+ label((u===1?'PORT  ':'STBD  ')+pos(d.d)+' mm',379,y-10,col,13)
  }
  rect(650,185,58,76,9,'#385765','#8aa2aa')
  g.save();g.translate(679,223);g.rotate(q.h/.065)
@@ -64,7 +64,7 @@ function draw(){
  for(let j=0;j<2;j++){
  const pts=[[526,363+j*10],[392,386+j*9],[247,386+j*9],[214,315+j*13],[134,275+j*10]]
  line(pts,color[2+j],3)
- dot(430+(j?q.gear*29:q.th/p.stroke*60),380+j*9,5,'white')
+ dot(430+(j?q.gear*29:q.th/p.stroke*60),386+j*9-23*(38+(j?q.gear*29:q.th/p.stroke*60))/134,5,'white')
  }
  rect(514,347,91,41,10,'#496974','#88aab8')
  let t=+$('lever').value*.009
@@ -121,6 +121,7 @@ function inputs(){
  }}
 $('factory').onclick=()=>{Object.assign(p,defaults);inputs();reset();report()}
 inputs();report();reset();requestAnimationFrame(tick)
+
 
 
 
