@@ -1,0 +1,33 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>West Wind / Rigging lab</title>
+<link rel=stylesheet href="site/main.css">
+<header><div><svg width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="#fff" stroke-width="2.3"><path d="M3 15L17 10L31 15L26 24L17 27L8 24Z M10 12L13 6H21L24 12 M17 11V26 M2 29Q7 26 12 29T22 29T32 29"/></svg><b>West Wind</b> <i>/</i> Rigging lab <small>14 ft</small><a href="https://github.com/Gray4421/west-wind-lab">GitHub ↗</a></div></header>
+<nav><div><button>Simulator</button><button>Routing atlas</button><button>Parts library</button><button>Project files</button></div></nav>
+<main>
+<section>
+<div class="row"><h1>Steering & throttle</h1><button id="reset">↺ &nbsp; Reset</button><button id="run" class="primary">▶ &nbsp; Run sweep</button></div>
+<div class="grid">
+<article><div class="bar"><b id="mode">Live schematic</b><button id="switch">View boat</button></div>
+<div class="stage"><canvas width="1600" height="900" aria-label="Moving steering and throttle mechanism viewed from above"></canvas><canvas hidden id="model" aria-label="3D West Wind"></canvas></div>
+<div id="angles"></div><div class="nav3"><span id="voyage">Loading 3D…</span><button id="farther">−</button><button id="closer">+</button></div><div class="legend"><span>Port</span><span>Starboard</span><span>Throttle</span><span>Shift</span></div>
+<div class="meters" id="readings"></div></article>
+<article class="controls"><div class="bar"><b>Helm controls</b><small id="status">Manual</small></div>
+<div class="pad">
+<label>Wheel <output id="wa"></output><input id="wheel" type="range" min="-88" max="88" step=".1" value="0"></label>
+<div class="ends">Port <button id="center">Center</button> Starboard</div>
+<label>Remote lever <output id="la"></output><input id="lever" type="range" min="-100" max="100" value="0"></label>
+<div class="ends">Reverse <button id="idle">Neutral</button> Forward</div>
+<div id="telemetry"></div>
+</div></article></div>
+<details><summary>Simulation assumptions & adjustments</summary><div class="pad"><div id="tune"></div><p>Both springs start under tension. The wheel winds one cable while releasing the other. The outboard moves once cable torque exceeds pivot friction. The display reports extra stretch relative to center. Slack lines stay straight in the diagram. The motor model excludes water loads, cable friction and collisions.</p>
+<p>The sweep uses the Blender lever track. For illustration, the first 25% of lever travel commands shift and the rest commands throttle with a first-order lag. The assumed travel and lag are adjustable. No engine RPM, speed or safe shift timing is predicted. Changing a parameter resets the test.</p><button id="factory">Restore example settings</button></div></details>
+<article class="report"><div class="bar"><b>Test report</b><button id="export">↓ &nbsp; Export sweep CSV</button></div><div class="pad" id="summary"></div></article>
+</section>
+<section hidden><h1>Routing atlas</h1><p>Select a location to see the corresponding model detail. The bow points right.</p><article><div id="map"><img src="site/plan.png" alt="Overhead plan of the boat"></div><div class="bar" id="locations"></div><div class="detail"><img id="zoom" alt="Selected assembly"><div id="notes"></div></div></article></section>
+<section hidden><h1>Parts library</h1><p>Steering and control assemblies only. Links open external catalogs. No compatible part numbers have been confirmed. Verify the motor ID, fittings, dimensions and load ratings with a marine technician before buying or installing hardware.</p>
+<article><div class="bar"><input type="search" id="search" placeholder="Find a component" aria-label="Search parts"><button id="partsCSV">↓ &nbsp; Parts CSV</button></div><div id="parts"></div></article></section>
+<section hidden><h1>Project files</h1><article id="files"></article><article class="pad"><h2>West Wind · 14 ft</h2><p>Side Exits is the retained revision. Cable exits are on the vertical walls at the back of the motor well. Locations are inferred. The boat length is 4.2672 m. Other dimensions are estimates.</p><p>Select Water and advance the lever past 25% to cruise. Water motion, prop rotation and wake are illustrative. White bands show steering cable travel.</p><p>The live steering solver uses the same geometry and dynamics as the Blender sweep. The remote lever and propeller use an estimated response.</p></article></section>
+<footer>West Wind &nbsp; / &nbsp; Side Exits &nbsp; · &nbsp; 4.2672 m <span>Illustrative model · Unverified hardware</span></footer></main>
+<script src="site/record.js"></script><script src="site/dynamics.js"></script><script src="site/app.js"></script><script src="site/library.js"></script><script src="site/mesh.js"></script><script src="site/orbit.js"></script></html>
+
+
+
