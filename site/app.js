@@ -47,7 +47,7 @@ function draw(){
  const t=angle-u*Math.asin(10/L),dx=Math.cos(t),dy=Math.sin(t)
  const nx=u*dy,ny=-u*dx,spanPx=Math.sqrt(L*L-100)
  const at=(l,w=20)=>[276+dx*l+nx*w,y+dy*l+ny*w]
- const root=13,tip=root+Math.max(12,Math.min(spanPx-root-5,31+d.d*1.5))
+ const root=18,tip=root+Math.max(12,Math.min(spanPx-root-5,31+d.d*1.5))
  line([[276,y],at(spanPx,0)],col,3)
  line([at(spanPx),at(tip)],col,2.7)
  line([at(0),at(root)],light,3)
@@ -62,9 +62,9 @@ function draw(){
  for(let i=0;i<3;i++){line([[0,0],[0,-53]],'#f8e3be',6);g.rotate(2*Math.PI/3)}
  g.beginPath();g.arc(0,0,54,0,Math.PI*2);g.strokeStyle='#f5d6a0';g.lineWidth=6;g.stroke();dot(0,0,12,light);dot(0,-54,5,'#e68c52');g.restore()
  for(let j=0;j<2;j++){
- const pts=[[526,363+j*10],[392,363+j*10],[214,315+j*13],[134,275+j*10]]
+ const pts=[[526,363+j*10],[392,386+j*9],[247,386+j*9],[214,315+j*13],[134,275+j*10]]
  line(pts,color[2+j],3)
- dot(430+(j?q.gear*29:q.th/p.stroke*60),363+j*10,5,'white')
+ dot(430+(j?q.gear*29:q.th/p.stroke*60),380+j*9,5,'white')
  }
  rect(514,347,91,41,10,'#496974','#88aab8')
  let t=+$('lever').value*.009
@@ -91,7 +91,7 @@ function report(){
 function stop(msg='Manual'){frame=-1;$('run').textContent='▶  Run sweep';$('status').textContent=msg}
 function reset(){stop();$('wheel').value=$('lever').value=0;q=q0();update()}
 function live(){stop()}
-function view(model){canvas.hidden=model;$('model').hidden=!model;$('switch').textContent=model?'Show schematic':'View 3D';$('mode').textContent=model?'Live 3D':'Live schematic'}
+function view(model){if($("voyage"))$("voyage").hidden=!model;canvas.hidden=model;$('model').hidden=!model;$('switch').textContent=model?'Show schematic':'View 3D';$('mode').textContent=model?'Live 3D':'Live schematic'}
 $('switch').onclick=()=>view(!canvas.hidden)
 $('wheel').oninput=$('lever').oninput=live
 $('center').onclick=()=>{live();$('wheel').value=0}
@@ -121,6 +121,7 @@ function inputs(){
  }}
 $('factory').onclick=()=>{Object.assign(p,defaults);inputs();reset();report()}
 inputs();report();reset();requestAnimationFrame(tick)
+
 
 
 
