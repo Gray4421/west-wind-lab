@@ -14,7 +14,7 @@ layout(location=1) in vec3 norm;
 layout(location=2) in vec3 tint;
 uniform vec4 camera,rig,run,leg;
 uniform vec3 focus;
-uniform int id;
+uniform highp int id;
 out vec3 N,C,P;
 out float stripe;
 mat3 rot(vec3 a,float t){
@@ -53,7 +53,7 @@ shader(gl.FRAGMENT_SHADER,`
 in vec3 N,C,P;
 in float stripe;
 uniform vec4 run,sea;
-uniform int id;
+uniform highp int id;
 out vec4 pixel;
 void main(){
  vec3 normal=normalize(N);
@@ -132,3 +132,4 @@ function paint(ms){
 }
 requestAnimationFrame(paint)
 })().catch(err=>{view(false);$('voyage').textContent='3D unavailable · '+err.message;console.error(err)})
+
