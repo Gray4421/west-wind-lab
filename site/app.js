@@ -37,15 +37,23 @@ function draw(){
  line(pins,light,10)
  for(const u of [1,-1]){
  const col=color[u>0?0:1],y=223-u*143,Y=223-u*82,[x,z]=pins[u>0?0:1],d=q[u]
- line([[672,223-u*28],[636,Y],[571,Y],[357,y],[276,y],[x,z]],col,3.3)
+ line([[672,223-u*28],[636,Y],[571,Y],[357,y],[276,y]],col,3.3)
  line([[571,Y],[357,y]],'#607d87',18);line([[571,Y],[357,y]],'#213f4d',13)
  line([[571,Y],[357,y]],col,3);const f=.46-u*h/250
  dot(571-214*f,Y+(y-Y)*f,6,'white')
- const k=y+u*11
- line([[303,k],[303,y-u*11]],light,4);dot(303,k,5,light)
- const endY=y-u*(62+Math.max(-25,Math.min(30,d.d))*1.5)
- line([[x+6,z],[303,endY]],col,2.7)
- line(Array.from({length:25},(_,i)=>[303+(i===0||i===24?0:i%2?6:-6),y-u*11+(endY-y+u*11)*i/24]),d.f?col:'#899fa6',2.4)
+
+ // Return is parallel to the outgoing tangent, one pulley diameter forward.
+ const vx=x-276,vy=z-y,L=Math.hypot(vx,vy),angle=Math.atan2(vy,vx)
+ const t=angle-u*Math.asin(10/L),dx=Math.cos(t),dy=Math.sin(t)
+ const nx=u*dy,ny=-u*dx,spanPx=Math.sqrt(L*L-100)
+ const at=(l,w=20)=>[276+dx*l+nx*w,y+dy*l+ny*w]
+ const root=13,tip=root+Math.max(12,Math.min(spanPx-root-5,31+d.d*1.5))
+ line([[276,y],at(spanPx,0)],col,3)
+ line([at(spanPx),at(tip)],col,2.7)
+ line([at(0),at(root)],light,3)
+ dot(...at(0),5,light)
+ line(Array.from({length:19},(_,i)=>at(root+(tip-root)*i/18,20+(i===0||i===18?0:i%2?5:-5))),d.f?col:'#899fa6',2.3)
+ for(const l of [root,tip]){dot(...at(l),3.6,light);dot(...at(l),1.7,ink)}
  sheave(x,z,col);sheave(276,y,col);sheave(357,y,col)
  label((u===1?'PORT  ':'STBD  ')+pos(d.d)+' mm',379,y-u*13+4,col,13)
  }
@@ -113,5 +121,6 @@ function inputs(){
  }}
 $('factory').onclick=()=>{Object.assign(p,defaults);inputs();reset();report()}
 inputs();report();reset();requestAnimationFrame(tick)
+
 
 

@@ -26,7 +26,10 @@ void main(){
  C=tint;stripe=0.;
  if(id==1){pivot=vec3(-.906,0,.628);R=rot(normalize(vec3(.952,0,-.306)),rig.x/.065);}
  if(id==2||id==3){
- if(id==3){vec3 h=vec3(-2.56,0,-.45);mat3 S=rot(vec3(1,0,0),rig.w);v=h+S*(v-h);R=S;}
+ if(id==3){vec3 h=vec3(-2.5615,0,-.447);mat3 S=rot(vec3(1,0,0),rig.w);// Preserve the hub and fit the blade sweep below the plate.
+ float radius=length(v.yz-h.yz);
+ if(radius>.042)v.yz=h.yz+(v.yz-h.yz)*(.042+.55*(radius-.042))/radius;
+ v=h+S*(v-h);R=S;}
  pivot=vec3(-2.226,0,.462);R=rot(z,rig.y)*R;
  }
  if(id==4){pivot=vec3(-1,-.69,.294);R=rot(vec3(0,1,0),rig.z);}
@@ -40,7 +43,7 @@ void main(){
  }
  R=rot(z,leg.x);v=R*v+vec3(-2.022,.652*leg.w,.356);
  }else v=R*(v-pivot)+pivot;
- if(id==13)v=vec3((gl_VertexID==1?3.:-1.)*150.,(gl_VertexID==2?3.:-1.)*150.,-.105);
+ if(id==13)v=vec3((gl_VertexID==1?3.:-1.)*150.,(gl_VertexID==2?3.:-1.)*150.,-.055);
  else v.z+=run.w;
  P=v;N=R*norm;
  vec3 right=vec3(-sin(camera.x),cos(camera.x),0);
@@ -71,6 +74,13 @@ void main(){
  rgb*=1.-.32*exp(-.4*P.x*P.x-P.y*P.y);
  rgb=mix(rgb,vec3(.79,.89,.94),smoothstep(8.,60.,length(P.xy)));
  }
+ if(sea.w>1.5){
+ if(id==13)rgb=mix(rgb,vec3(.45,.86,.91),.46);
+ else{
+ float caustic=sin(32.*P.x+run.x*2.+sin(P.y*25.))+sin(P.y*35.-run.x+P.z*12.);
+ rgb=mix(rgb*vec3(.66,.95,1.)+.16*smoothstep(1.25,2.,caustic),vec3(.025,.26,.33),.22);
+ }
+ }else if(sea.w>.5 && id!=13 && P.z<-.055)discard;
  pixel=vec4(rgb,1.);
 }`)
 gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
@@ -82,10 +92,10 @@ for(const [i,type,offset] of [[0,gl.SHORT,0],[1,gl.BYTE,6],[2,gl.UNSIGNED_BYTE,9
  gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,type,i!==0,12,offset)
 }
 const loc=k=>gl.getUniformLocation(program,k),set=(k,...a)=>gl.uniform4f(loc(k),...a)
-let az,tilt,dist,x,y,z,water,drag,spin=0,speed=0,heading=0,east=0,north=0,prev=0
-const views={Boat:[-.25,0,.16,-2.14,.61,5.6],Stern:[-1.985,0,.36,0,1.19,1.45],Spring:[-1.97,.4,.356,.1,1.1,.53],Helm:[-.94,0,.6,-3,.48,.83],Lever:[-1,-.68,.36,1.35,.52,.68],Prop:[-2.48,0,-.45,-2.48,.23,.8],Water:[-.6,0,0,-2.76,.48,8]}
+let az,tilt,dist,x,y,z,water,dive,drag,spin=0,speed=0,heading=0,east=0,north=0,prev=0
+const views={Boat:[-.25,0,.16,-2.14,.61,5.6],Stern:[-1.985,0,.36,0,1.19,1.45],Spring:[-1.97,.4,.356,.1,1.1,.53],Helm:[-.94,0,.6,-3,.48,.83],Lever:[-1,-.68,.36,1.35,.52,.68],Prop:[-2.52,0,-.445,-2.59,-.12,.76],Water:[-.6,0,0,-2.76,.48,8]}
 function choose(key){
- ;[x,y,z,az,tilt,dist]=views[key];water=key==='Water';view(true)
+ ;[x,y,z,az,tilt,dist]=views[key];dive=key==='Prop';water=dive||key==='Water';view(true)
  $('mode').textContent=key+' · 3D'
  for(let b of $('angles').children)b.classList.toggle('primary',b.textContent===key)
 }
@@ -110,17 +120,17 @@ function paint(ms){
  if(!el.clientWidth)return
  let w=Math.round(el.clientWidth*Math.min(devicePixelRatio,2)),h=Math.round(el.clientHeight*Math.min(devicePixelRatio,2))
  if(el.width!==w||el.height!==h){el.width=w;el.height=h}
- gl.viewport(0,0,w,h);gl.clearColor(.79,.89,.94,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
+ gl.viewport(0,0,w,h);dive?gl.clearColor(.025,.26,.33,1):gl.clearColor(.79,.89,.94,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
  let l=$('lever').value/100,drive=Math.abs(q.gear)>.99?q.gear*(.09+.91*q.th/p.stroke):0
  spin+=dt*drive*19
  if(water){
  speed+=(drive*4-speed)*(1-Math.exp(-dt*.82));heading-=dt*speed*Math.tan(q.a)/2.6
  east+=dt*speed*Math.cos(heading);north+=dt*speed*Math.sin(heading)
  }
- $('voyage').textContent=water?'Illustrative • '+(speed*1.944).toFixed(1)+' kn  /  '+((360-heading/rad%360)%360).toFixed(0)+'°  ·  Advance lever to cruise':'Drag to orbit · Shift-drag to pan · Scroll to zoom'
- set('camera',az,water?Math.max(.14,tilt):tilt,dist,w/h);gl.uniform3f(loc('focus'),x,y,z)
+ $('voyage').textContent=dive?'Underwater · Shift into forward or reverse to spin the prop':water?'Illustrative • '+(speed*1.944).toFixed(1)+' kn  /  '+((360-heading/rad%360)%360).toFixed(0)+'°  ·  Advance lever to cruise':'Drag to orbit · Shift-drag to pan · Scroll to zoom'
+ set('camera',az,dive?Math.min(tilt,Math.asin(Math.min(1,.30/dist))):water?Math.max(.14,tilt):tilt,dist,w/h);gl.uniform3f(loc('focus'),x,dive?y-.335*Math.sin(q.a):y,dive?Math.min(z,-.40):water?Math.max(z,0):z)
  set('rig',q.h,q.a,l*(l<0?32.085636:21.772397)*rad,spin)
- set('run',ms*.001,speed,q.a,water?.023*Math.sin(ms*.002):0);set('sea',east,north,heading,0)
+ set('run',ms*.001,speed,q.a,water?.023*Math.sin(ms*.002):0);set('sea',east,north,heading,dive?2:water?1:0)
  for(let [id,start,count] of groups){
  if(id===5||id===9){
  let u=id===5?1:-1,X=-.204+.249*Math.cos(q.a)-u*.072*Math.sin(q.a),Y=.249*Math.sin(q.a)+u*(.072*Math.cos(q.a)-.652)
